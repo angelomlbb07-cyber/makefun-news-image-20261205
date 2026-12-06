@@ -1,37 +1,27 @@
-#!/usr/bin/env python3
-"""Write the front page to the directory make.fun reads.
+"""Copy the rendered front page where the runner expects it.
 
-The entry image is built ahead of time by render.py and lives next to this
-file; this program only places a copy where the runner expects it.
+The picture itself is drawn ahead of time by render.py; this program only
+moves the finished file into the output directory and checks the copy.
 """
 
-import os
-import shutil
-import sys
-from pathlib import Path
+import os, shutil, sys, pathlib
+
+FILE = "entry.png"
 
 
-def entry_path():
-    here = Path(__file__).resolve().parent
-    return here / "entry.png"
-
-
-def output_path():
-    target = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    target.mkdir(parents=True, exist_ok=True)
-    return target / "entry.png"
-
-
-def run():
-    source = entry_path()
-    dest = output_path()
-    shutil.copyfile(source, dest)
-    size = dest.stat().st_size
-    if size != source.stat().st_size:
-        raise SystemExit(f"copy mismatch: {source} -> {dest}")
-    print(f"wrote {dest} ({size} bytes)")
+def main():
+    root = pathlib.Path(__file__).resolve().parent
+    source = root / FILE
+    out = pathlib.Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / FILE
+    shutil.copyfile(source, target)
+    if target.stat().st_size != source.stat().st_size:
+        print("copy failed: size mismatch", file=sys.stderr)
+        return 1
+    print("wrote %s (%d bytes)" % (target, target.stat().st_size))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    raise SystemExit(main())
